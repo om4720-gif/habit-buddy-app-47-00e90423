@@ -20,6 +20,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           token?: string
@@ -40,13 +41,14 @@ export type Database = {
           expected_count: number | null
           id: string
           is_final: boolean
-          marks: Json
+          marks: NonNullable<Json>
           max_score: number
           score: number | null
           title: string
           updated_at: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           best_count?: number | null
           course_id: string
@@ -54,7 +56,7 @@ export type Database = {
           expected_count?: number | null
           id?: string
           is_final?: boolean
-          marks?: Json
+          marks?: NonNullable<Json>
           max_score?: number
           score?: number | null
           title: string
@@ -68,7 +70,7 @@ export type Database = {
           expected_count?: number | null
           id?: string
           is_final?: boolean
-          marks?: Json
+          marks?: NonNullable<Json>
           max_score?: number
           score?: number | null
           title?: string
@@ -90,21 +92,22 @@ export type Database = {
           course_id: string
           created_at: string
           credit_hours: number
-          grade_cutoffs: Json
+          grade_cutoffs: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
           credit_hours?: number
-          grade_cutoffs?: Json
+          grade_cutoffs?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           course_id?: string
           created_at?: string
           credit_hours?: number
-          grade_cutoffs?: Json
+          grade_cutoffs?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -125,6 +128,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -159,6 +163,7 @@ export type Database = {
           tutorial_no: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -197,6 +202,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           color?: string | null
@@ -230,6 +236,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           course_id: string
@@ -271,6 +278,7 @@ export type Database = {
           state_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -296,6 +304,7 @@ export type Database = {
           last_status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -324,6 +333,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           id?: never
@@ -343,6 +353,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           token?: string
@@ -371,6 +382,7 @@ export type Database = {
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code?: string | null
           course_id: string
@@ -421,6 +433,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           endpoint: string
@@ -443,6 +456,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_result?: string | null
@@ -467,6 +481,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_date: string
           created_at?: string | null
@@ -502,6 +517,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean | null
           category?: string | null
@@ -536,6 +552,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean | null
           course_id: string
@@ -578,6 +595,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -606,6 +624,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -630,6 +649,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -656,6 +676,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -691,6 +712,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           agent_name?: string
           habit_page_name?: string
