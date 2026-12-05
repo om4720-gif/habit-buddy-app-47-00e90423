@@ -15,3 +15,9 @@
 - [x] Tutorial photo folders: "New folder" button so the user creates folders, photos saved inside them
 - [x] "Mero" daily briefing agent: summary of deadlines/progress + one-tap actions
 - [x] Talk to Mero by voice (Arabic + English), Mero makes changes
+
+## Requested security fixes
+- [ ] Restrict push destinations to approved browser services (awaiting supported devices)
+- [ ] Restrict grade-feed destinations (awaiting required domain)
+- [x] Ignore browser-supplied assistant replies in Mero history
+- [x] Verify cloud transcription requires an approved signed-in account
