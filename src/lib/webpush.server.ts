@@ -1,6 +1,7 @@
 // Server-only Web Push sender (RFC 8291 aes128gcm + VAPID), built on WebCrypto
 // so it runs in the Cloudflare Worker runtime. Import dynamically inside
 // handlers only — never at module scope of a client-reachable file.
+import { getAllowedPushEndpoint } from "@/lib/push-endpoint";
 
 const encoder = new TextEncoder();
 
@@ -165,10 +166,25 @@ export async function sendWebPush(
   vapid: VapidKeys,
 ): Promise<SendResult> {
   try {
+    const allowedEndpoint = getAllowedPushEndpoint(endpoint);
+    if (!allowedEndpoint) {
+      return {
+        ok: false,
+        expired: false,
+        status: 0,
+        error: "Unsupported push service endpoint.",
+      };
+    }
     const body = await encryptAes128Gcm(encoder.encode(JSON.stringify(payload)), p256dh, auth);
-    const authorization = await createVapidAuthorization(endpoint, vapid.publicKey, vapid.privateKey, vapid.subject);
-    const response = await fetch(endpoint, {
+    const authorization = await createVapidAuthorization(
+      allowedEndpoint.toString(),
+      vapid.publicKey,
+      vapid.privateKey,
+      vapid.subject,
+    );
+    const response = await fetch(allowedEndpoint.toString(), {
       method: "POST",
+      redirect: "manual",
       headers: {
         Authorization: authorization,
         TTL: "86400",

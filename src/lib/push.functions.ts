@@ -2,9 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getAllowedPushEndpoint } from "@/lib/push-endpoint";
 
 const subscriptionSchema = z.object({
-  endpoint: z.string().url().max(4096),
+  endpoint: z.string().url().max(4096).refine((value) => getAllowedPushEndpoint(value) !== null),
   p256dh: z.string().min(20).max(200),
   auth: z.string().min(5).max(100),
 });
@@ -77,7 +78,17 @@ export type TestPushDevice = {
 export const sendTestPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
-    z.object({ endpoint: z.string().url().max(4096).optional() }).optional().parse(data),
+    z
+      .object({
+        endpoint: z
+          .string()
+          .url()
+          .max(4096)
+          .refine((value) => getAllowedPushEndpoint(value) !== null)
+          .optional(),
+      })
+      .optional()
+      .parse(data),
   )
   .handler(async ({ context, data }) => {
     const { sendWebPush } = await import("@/lib/webpush.server");
@@ -104,8 +115,19 @@ export const sendTestPush = createServerFn({ method: "POST" })
 
     const devices: TestPushDevice[] = [];
     for (const sub of subs as { endpoint: string; p256dh: string; auth: string }[]) {
+      const endpoint = getAllowedPushEndpoint(sub.endpoint);
+      if (!endpoint) {
+        devices.push({
+          service: "Unsupported push service",
+          status: 0,
+          ok: false,
+          expired: false,
+          error: "This device uses an unsupported push service.",
+        });
+        continue;
+      }
       const result = await sendWebPush(
-        sub.endpoint,
+        endpoint.toString(),
         sub.p256dh,
         sub.auth,
         {
@@ -117,7 +139,7 @@ export const sendTestPush = createServerFn({ method: "POST" })
         { publicKey, privateKey, subject },
       );
       devices.push({
-        service: new URL(sub.endpoint).hostname,
+        service: endpoint.hostname,
         status: result.status,
         ok: result.ok,
         expired: result.expired,

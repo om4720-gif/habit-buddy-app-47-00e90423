@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep Mero's untrusted conversation filtering in a pure helper so it can be tested independently.
+- Keep push destination validation in a pure helper shared by subscription writes and the server sender, so stored endpoints are rechecked before delivery.

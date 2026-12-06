@@ -17,7 +17,7 @@
 - [x] Talk to Mero by voice (Arabic + English), Mero makes changes
 
 ## Requested security fixes
-- [ ] Restrict push destinations to approved browser services (awaiting supported devices)
-- [ ] Restrict grade-feed destinations (awaiting required domain)
+- [x] Restrict push destinations to approved browser services
+- [ ] Restrict grade-feed destinations (awaiting confirmation to allow only guc-grade-garden.lovable.app)
 - [x] Ignore browser-supplied assistant replies in Mero history
 - [x] Verify cloud transcription requires an approved signed-in account
