@@ -1,7 +1,28 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  Boxes,
+  CalendarCheck,
+  Check,
+  ChevronDown,
+  FileUp,
+  FilePen,
+  FlaskConical,
+  GraduationCap,
+  ListChecks,
+  type LucideIcon,
+  Pencil,
+  Plus,
+  Presentation,
+  ScanText,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  Timer,
+  Trophy,
+} from "lucide-react";
 
 import {
   listUnsortedGrades,
@@ -182,6 +203,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
   const [gradeSettings, setGradeSettings] = useState<CourseGradeSettings[]>([]);
   const [importCourseId, setImportCourseId] = useState<string | null>(null);
   const [gradeFileOpen, setGradeFileOpen] = useState(false);
+  const [openDetails, setOpenDetails] = useState<Set<string>>(() => new Set());
   const [feedUrl, setFeedUrl] = useState("");
   const listUnsortedFn = useServerFn(listUnsortedGrades);
   const removeUnsortedFn = useServerFn(removeUnsortedGrade);
@@ -683,21 +705,145 @@ export function GradesSection({ courses }: { courses: Course[] }) {
     }
   }
 
+  // Per-course numbers: the same calculations as before, gathered once so the layout can use them.
+  const courseCards = courses.map((course) => {
+    const items = gradeItems
+      .filter((grade) => grade.course_id === course.id)
+      .sort((a, b) => Number(b.is_final) - Number(a.is_final));
+    const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
+    const itemProgressRows = items.map(itemProgress);
+    const markedWeight = itemProgressRows.reduce((sum, item) => sum + item.markedWeight, 0);
+    const earned = itemProgressRows.reduce((sum, item) => sum + item.earnedWeight, 0);
+    const average = markedWeight > 0 ? (earned / markedWeight) * 100 : null;
+    const remaining = Math.max(0, totalWeight - markedWeight);
+    // Coursework is everything except the final exam, so the final never counts toward it.
+    const courseworkItems = items.filter((item) => !item.is_final);
+    const finalWeight = items.filter((item) => item.is_final).reduce((sum, item) => sum + item.weight, 0);
+    // Coursework total is 100% minus the final's percentage (not the sum of the other items).
+    const courseworkWeight = finalWeight > 0 ? Math.max(0, 100 - finalWeight) : courseworkItems.reduce((sum, item) => sum + item.weight, 0);
+    const courseworkRows = courseworkItems.map(itemProgress);
+    const courseworkEarned = courseworkRows.reduce((sum, row) => sum + row.earnedWeight, 0);
+    const courseworkMarked = courseworkRows.reduce((sum, row) => sum + row.markedWeight, 0);
+    const courseworkAverage = courseworkMarked > 0 ? (courseworkEarned / courseworkMarked) * 100 : null;
+    const settings = gradeSettings.find((setting) => setting.course_id === course.id);
+    const bands = readCutoffs(settings?.grade_cutoffs)
+      .map((cutoff) => ({
+        ...cutoff,
+        minimum: Number(cutoff.minimum),
+        gpaStart: Number(cutoff.gpaStart),
+        gpaEnd: Number(cutoff.gpaEnd),
+      }))
+      .sort((a, b) => b.minimum - a.minimum);
+    const letter =
+      average === null
+        ? null
+        : (bands.find((band) => average >= band.minimum)?.label ?? "Below scale");
+    const points = average === null ? null : gpaForGrade(average, bands);
+    const final = items.some((item) => item.is_final);
+    return {
+      course,
+      color: courseColor(course.id),
+      items,
+      totalWeight,
+      markedWeight,
+      earned,
+      average,
+      remaining,
+      finalWeight,
+      courseworkWeight,
+      courseworkEarned,
+      courseworkMarked,
+      courseworkAverage,
+      settings,
+      bands,
+      letter,
+      points,
+      final,
+    };
+  });
+  const bestCard = courseCards
+    .filter((card) => card.average !== null)
+    .sort((a, b) => (b.average ?? 0) - (a.average ?? 0))[0];
+  const gradedCourses = courseCards.filter((card) => card.average !== null).length;
+
+  function toggleDetails(courseId: string) {
+    setOpenDetails((current) => {
+      const next = new Set(current);
+      if (next.has(courseId)) next.delete(courseId);
+      else next.add(courseId);
+      return next;
+    });
+  }
+
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft">
-            Course grades
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-medium text-ink">Grades</h2>
+      {/* ── Semester at a glance ─────────────────────────────── */}
+      <div
+        className="relative overflow-hidden rounded-[2rem] p-5 text-white shadow-xl sm:p-6"
+        style={{
+          background: `radial-gradient(60% 55% at 12% 0%, rgba(200,241,53,.30), transparent 62%),
+            radial-gradient(55% 50% at 100% 35%, ${courseCards[0] ? `color-mix(in oklab, ${courseCards[0].color} 45%, transparent)` : "transparent"}, transparent 65%),
+            radial-gradient(70% 60% at 45% 125%, rgba(200,241,53,.18), transparent 60%), #0a0c09`,
+        }}
+      >
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/55">Course grades</p>
+            <h2 className="mt-1 font-display text-2xl font-medium sm:text-3xl">Your semester</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setGradeFileOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold backdrop-blur transition hover:bg-white/20"
+          >
+            <FileUp className="size-3.5" />
+            Import grades
+          </button>
         </div>
-      </div>
 
-      <div className="flex justify-end">
-        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setGradeFileOpen(true)}>
-          Import grades from a file
-        </Button>
+        <div className="relative mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
+          <ScoreRing
+            size={128}
+            stroke={10}
+            value={gpaSoFar === null ? null : (5 - gpaSoFar) / (5 - 0.7)}
+            color={LIME}
+          >
+            <span className="font-display text-3xl font-semibold tabular-nums">
+              {gpaSoFar === null ? "—" : gpaSoFar.toFixed(2)}
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">GPA so far</span>
+          </ScoreRing>
+
+          <dl className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
+            <GlassStat label="Courses" value={String(courses.length)} hint={`${gradedCourses} graded`} />
+            <GlassStat label="Credit hours" value={String(totalCredits)} hint={`${gpaCredits} in GPA`} />
+            <GlassStat
+              label="Top course"
+              value={bestCard?.letter ?? "—"}
+              valueColor={bestCard?.letter ? LIME : undefined}
+              hint={bestCard ? bestCard.course.code || bestCard.course.name : "No grades yet"}
+              className="col-span-2 sm:col-span-1"
+            />
+          </dl>
+        </div>
+
+        {courseCards.length > 0 && (
+          <div className="relative -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            {courseCards.map((card) => (
+              <a
+                key={card.course.id}
+                href={`#grades-${card.course.id}`}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-white/12 bg-white/8 py-1.5 pl-2 pr-3 text-xs font-semibold backdrop-blur transition hover:bg-white/15"
+              >
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: card.color }} />
+                <span className="max-w-[9rem] truncate">{card.course.code || card.course.name}</span>
+                <span className="tabular-nums" style={{ color: glow(card.average) }}>
+                  {card.average === null ? "—" : percent(card.average)}
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       <ImportGrades
@@ -718,270 +864,251 @@ export function GradesSection({ courses }: { courses: Course[] }) {
       />
 
       {courses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-card p-8 text-center">
-          <p className="mt-2 text-sm text-ink-soft">Add a course before setting up its grades.</p>
+        <div className="rounded-[2rem] border border-dashed border-line bg-card p-10 text-center">
+          <GraduationCap className="mx-auto size-10 text-ink-soft/60" />
+          <p className="mt-3 font-display text-lg text-ink">No courses yet</p>
+          <p className="mt-1 text-sm text-ink-soft">Add a course before setting up its grades.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {courses.map((course) => {
-            const items = gradeItems
-              .filter((grade) => grade.course_id === course.id)
-              .sort((a, b) => Number(b.is_final) - Number(a.is_final));
-            const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
-            const itemProgressRows = items.map(itemProgress);
-            const markedWeight = itemProgressRows.reduce((sum, item) => sum + item.markedWeight, 0);
-            const earned = itemProgressRows.reduce((sum, item) => sum + item.earnedWeight, 0);
-            const average = markedWeight > 0 ? (earned / markedWeight) * 100 : null;
-            const remaining = Math.max(0, totalWeight - markedWeight);
-            // Coursework is everything except the final exam, so the final never counts toward it.
-            const courseworkItems = items.filter((item) => !item.is_final);
-            const finalWeight = items.filter((item) => item.is_final).reduce((sum, item) => sum + item.weight, 0);
-            // Coursework total is 100% minus the final's percentage (not the sum of the other items).
-            const courseworkWeight = finalWeight > 0 ? Math.max(0, 100 - finalWeight) : courseworkItems.reduce((sum, item) => sum + item.weight, 0);
-            const courseworkRows = courseworkItems.map(itemProgress);
-            const courseworkEarned = courseworkRows.reduce((sum, row) => sum + row.earnedWeight, 0);
-            const courseworkMarked = courseworkRows.reduce((sum, row) => sum + row.markedWeight, 0);
-            const courseworkAverage = courseworkMarked > 0 ? (courseworkEarned / courseworkMarked) * 100 : null;
-            const settings = gradeSettings.find((setting) => setting.course_id === course.id);
-            const bands = readCutoffs(settings?.grade_cutoffs)
-              .map((cutoff) => ({
-                ...cutoff,
-                minimum: Number(cutoff.minimum),
-                gpaStart: Number(cutoff.gpaStart),
-                gpaEnd: Number(cutoff.gpaEnd),
-              }))
-              .sort((a, b) => b.minimum - a.minimum);
-            const letter =
-              average === null
-                ? null
-                : (bands.find((band) => average >= band.minimum)?.label ?? "Below scale");
-            const points = average === null ? null : gpaForGrade(average, bands);
-            const final = items.some((item) => item.is_final);
-
-            return (
-              <article
-                key={course.id}
-                className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm"
-              >
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-3">
+        <div className="space-y-5">
+          {courseCards.map(
+            ({
+              course,
+              color,
+              items,
+              markedWeight,
+              earned,
+              average,
+              remaining,
+              finalWeight,
+              courseworkWeight,
+              courseworkEarned,
+              courseworkMarked,
+              courseworkAverage,
+              settings,
+              bands,
+              letter,
+              points,
+              final,
+            }) => {
+              const plannerOpen = openDetails.has(course.id);
+              return (
+                <article
+                  key={course.id}
+                  id={`grades-${course.id}`}
+                  className="scroll-mt-24 overflow-hidden rounded-[2rem] border border-line bg-card shadow-lg"
+                >
+                  {/* Dark glossy stage */}
+                  <div
+                    className="relative px-4 pb-5 pt-4 text-white sm:px-5"
+                    style={{
+                      background: `radial-gradient(55% 45% at 8% 0%, color-mix(in oklab, ${color} 55%, transparent), transparent 65%),
+                        radial-gradient(60% 50% at 100% 22%, rgba(200,241,53,.22), transparent 62%),
+                        radial-gradient(70% 55% at 50% 110%, rgba(200,241,53,.14), transparent 60%), #0a0c09`,
+                    }}
+                  >
                     <button
                       type="button"
-                      className="min-w-0 text-left"
+                      className="block min-w-0 text-left"
                       onClick={() => {
                         setSelectedCourseId(course.id);
                         setSchemeOpen(true);
                       }}
                     >
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80 backdrop-blur">
+                        <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
                         {course.code || "Course"} · {settings?.credit_hours ?? 3} CH
-                      </p>
-                      <h3 className="mt-0.5 font-display text-lg font-semibold text-ink">
-                        {course.name}
-                      </h3>
+                      </span>
+                      <h3 className="mt-2 font-display text-xl font-semibold leading-snug">{course.name}</h3>
                     </button>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <div className="text-right">
-                        <p className="text-xl font-bold" style={{ color: scaleColor(average) }}>
-                          {average === null ? "—" : percent(average)}
-                        </p>
-                        {letter && (
-                          <p className="text-xs font-semibold" style={{ color: gradeColor(letter) }}>
-                            {letter}
-                            {points !== null ? ` · ${points.toFixed(2)}` : ""}
-                          </p>
-                        )}
-                      </div>
+
+                    <CourseOrbit
+                      items={items}
+                      average={average}
+                      letter={letter}
+                      points={points}
+                      onEditItem={(item) => {
+                        setSelectedCourseId(course.id);
+                        openEditItem(item);
+                      }}
+                      overview={
+                        <div className="space-y-4">
+                          <div>
+                            <WeightStrip items={items} />
+                            <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-white/60">
+                              <span>
+                                <span className="font-semibold text-white">{percent(markedWeight)}</span> of the grade marked
+                              </span>
+                              {final && <span>Final {percent(finalWeight)}</span>}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <GlassStat
+                              label="Coursework"
+                              value={`${percent(courseworkEarned)} / ${percent(courseworkWeight)}`}
+                              hint={courseworkMarked > 0 ? `${percent(courseworkAverage ?? 0)} average` : "Nothing marked"}
+                              small
+                            />
+                            <GlassStat
+                              label="Average so far"
+                              value={average === null ? "—" : percent(average)}
+                              valueColor={average === null ? undefined : glow(average)}
+                              hint={average === null ? "No grades yet" : `on ${percent(markedWeight)} marked`}
+                              small
+                            />
+                          </div>
+                          {final && remaining > 0 && (
+                            <div>
+                              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
+                                <Target className="size-3.5" />
+                                To reach · avg in the {percent(remaining)} left
+                              </p>
+                              <div className="mt-2 grid grid-cols-3 gap-2">
+                                {bands.slice(0, 3).map(({ label, minimum }) => {
+                                  const needed = neededOnRemaining(minimum, earned, remaining);
+                                  const reached = needed !== null && needed <= 0;
+                                  const impossible = needed !== null && needed > 100;
+                                  const value =
+                                    needed === null
+                                      ? "—"
+                                      : reached
+                                        ? "Already there"
+                                        : impossible
+                                          ? "Over 100%"
+                                          : percent(needed);
+                                  return (
+                                    <div
+                                      key={label}
+                                      className="rounded-2xl border px-2 py-2 text-center"
+                                      style={{
+                                        borderColor: reached ? LIME : "rgba(255,255,255,.14)",
+                                        backgroundColor: reached ? "rgba(200,241,53,.14)" : "rgba(255,255,255,.06)",
+                                        opacity: impossible ? 0.5 : 1,
+                                      }}
+                                    >
+                                      <p className="text-sm font-bold" style={{ color: reached ? LIME : "white" }}>
+                                        {label}
+                                      </p>
+                                      <p className="mt-0.5 text-[11px] font-semibold leading-tight text-white/75">
+                                        {reached && <Check className="mr-0.5 inline size-3" />}
+                                        {value}
+                                      </p>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      }
+                    />
+                  </div>
+
+                  {/* Light tray: sorting, actions, planner */}
+                  <div className="p-4 sm:p-5">
+                    <div className="-mx-5 -mt-4 sm:-mx-6">
+                      <UnsortedGrades
+                        rows={(unsortedRows as UnsortedRow[]).filter((row) => row.course_id === course.id)}
+                        categories={items.map((item) => ({ id: item.id, title: item.title }))}
+                        onAssign={async (row, categoryId) => {
+                          const category = gradeItems.find((item) => item.id === categoryId);
+                          if (!category) return;
+                          const markId = `feed-${row.title.toLowerCase().replace(/\s+/g, " ").trim()}`;
+                          const marks = category.marks ?? [];
+                          const mark = { id: markId, name: row.title, score: row.score, max_score: row.max_score, counts_for: "here" };
+                          const nextMarks = marks.some((m) => m.id === markId)
+                            ? marks.map((m) => (m.id === markId ? { ...m, ...mark } : m))
+                            : [...marks, mark];
+                          persistLocalGrades(
+                            gradeItems.map((item) => (item.id === categoryId ? { ...item, marks: nextMarks } : item)),
+                            gradeSettings,
+                          );
+                          await removeUnsortedFn({ data: { id: row.id } });
+                          await refetchUnsorted();
+                          toast.success(`Added to ${category.title}`);
+                        }}
+                        onDismiss={async (row) => {
+                          await removeUnsortedFn({ data: { id: row.id } });
+                          await refetchUnsorted();
+                        }}
+                      />
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
                       <Button
                         type="button"
-                        variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs text-ink-soft"
+                        className="flex-1 rounded-full font-semibold text-black shadow-sm hover:opacity-90"
+                        style={{ backgroundColor: LIME }}
+                        onClick={() => {
+                          setSelectedCourseId(course.id);
+                          openNewItem();
+                        }}
+                      >
+                        <Plus className="size-4" />
+                        Add assessment
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full border-line bg-card"
                         onClick={() => {
                           setSelectedCourseId(course.id);
                           setSchemeOpen(true);
                         }}
                       >
-                        Grading scheme
+                        <SlidersHorizontal className="size-4" />
+                        Scheme
                       </Button>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-cream">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{ width: `${Math.min(100, markedWeight)}%`, backgroundColor: courseColor(course.id) }}
-                    />
-                  </div>
-                  <p className="mt-1.5 text-xs text-ink-soft">
-                    {percent(markedWeight)} of the grade marked
-                  </p>
-
-                  <div className="mt-3 rounded-xl bg-cream p-3">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-xs font-semibold uppercase text-ink-soft">
-                        Coursework
-                      </span>
-                      <span className="text-sm font-bold text-ink">
-                        {percent(courseworkEarned)} / {percent(courseworkWeight)}
-                      </span>
-                      {courseworkMarked > 0 && (
-                        <span className="text-sm font-semibold text-ink">
-                          {percent(courseworkAverage ?? 0)}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-xs text-ink-soft">
-                      {average === null
-                        ? "No grades marked yet"
-                        : `Average ${percent(average)} on the ${percent(markedWeight)} marked so far`}
-                    </p>
-                  </div>
-
-                  {final && remaining > 0 && (
-                    <div className="mt-3">
-                      <div className="flex flex-wrap gap-2">
-                        {bands.slice(0, 3).map(({ label, minimum }) => {
-                          const needed = neededOnRemaining(minimum, earned, remaining);
-                          const value =
-                            needed === null
-                              ? "—"
-                              : needed <= 0
-                                ? "Already there"
-                                : needed > 100
-                                  ? "Over 100%"
-                                  : `needs ${percent(needed)}`;
-                          return (
-                            <span
-                              key={label}
-                              className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-ink"
-                            >
-                              {label} {value}
-                            </span>
-                          );
-                        })}
-                      </div>
-                      <p className="mt-1.5 text-xs text-ink-soft">
-                        average in the {percent(remaining)} still to come
-                      </p>
-                    </div>
-                  )}
-
-
-                  <UnsortedGrades
-              rows={(unsortedRows as UnsortedRow[]).filter((row) => row.course_id === course.id)}
-              categories={items.map((item) => ({ id: item.id, title: item.title }))}
-              onAssign={async (row, categoryId) => {
-                const category = gradeItems.find((item) => item.id === categoryId);
-                if (!category) return;
-                const markId = `feed-${row.title.toLowerCase().replace(/\s+/g, " ").trim()}`;
-                const marks = category.marks ?? [];
-                const mark = { id: markId, name: row.title, score: row.score, max_score: row.max_score, counts_for: "here" };
-                const nextMarks = marks.some((m) => m.id === markId)
-                  ? marks.map((m) => (m.id === markId ? { ...m, ...mark } : m))
-                  : [...marks, mark];
-                persistLocalGrades(
-                  gradeItems.map((item) => (item.id === categoryId ? { ...item, marks: nextMarks } : item)),
-                  gradeSettings,
-                );
-                await removeUnsortedFn({ data: { id: row.id } });
-                await refetchUnsorted();
-                toast.success(`Added to ${category.title}`);
-              }}
-              onDismiss={async (row) => {
-                await removeUnsortedFn({ data: { id: row.id } });
-                await refetchUnsorted();
-              }}
-            />
-
-            <div className="mt-3 divide-y divide-line">
-                    {items.map((item) => (
-                      <button
-                        key={item.id}
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full border-line bg-card"
                         onClick={() => {
                           setSelectedCourseId(course.id);
-                          openEditItem(item);
+                          setImportCourseId(course.id);
                         }}
-                        className="flex w-full items-center justify-between gap-3 py-2 text-left"
                       >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-ink">
-                            {item.title}
-                          </span>
-                          <span className="block text-xs text-ink-soft">
-                            {percent(item.weight)} of the grade
-                            {item.best_count
-                              ? ` · best ${item.best_count}${item.expected_count ? ` of ${item.expected_count}` : ""}`
-                              : ""}
-                            {item.marks?.length
-                              ? ` · ${item.marks.filter((mark) => mark.score !== null && mark.counts_for !== "exclude").length} mark${item.marks.filter((mark) => mark.score !== null && mark.counts_for !== "exclude").length === 1 ? "" : "s"}`
-                              : item.score !== null
-                                ? ` · ${item.score}/${item.max_score}`
-                                : ""}
-                          </span>
-                        </span>
-                        {item.marks?.some((mark) => mark.score !== null) && (
-                          <span className="block w-full text-xs text-ink-soft">
-                            {item.marks
-                              .filter((mark) => mark.score !== null)
-                              .map((mark) => `${mark.name} ${mark.score}/${mark.max_score}`)
-                              .join(" · ")}
-                          </span>
-                        )}
-                        <span className="shrink-0 text-right text-sm font-semibold text-ink-soft">
-                          {itemProgress(item).ratio === null
-                            ? "Not marked"
-                            : item.best_count
-                              ? `${percent((itemProgress(item).ratio ?? 0) * 100)}${itemProgress(item).markedWeight < item.weight ? " so far" : ""}`
-                              : item.score !== null
-                                ? `${item.score}/${item.max_score}`
-                                : percent((itemProgress(item).ratio ?? 0) * 100)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                        <ScanText className="size-4" />
+                        Import weights
+                      </Button>
+                    </div>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="mt-3 w-full rounded-full border-line bg-background text-ink"
-                    onClick={() => {
-                      setSelectedCourseId(course.id);
-                      openNewItem();
-                    }}
-                  >
-                    + Add assessment
-                  </Button>
-                                    <TargetSimulator
-                    items={items.map((item) => ({
-                      title: item.title,
-                      weight: item.weight,
-                      is_final: item.is_final,
-                      marks: (item.marks ?? []).map((m) => ({ score: m.score, max_score: m.max_score })),
-                      best_count: item.best_count ?? null,
-                      expected_count: item.expected_count ?? null,
-                    }))}
-                    bands={bands.map((b) => ({ label: b.label, minimum: b.minimum }))}
-                    currentAverage={average}
-                  />
-<Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="mt-2 w-full rounded-full text-ink-soft"
-                    onClick={() => {
-                      setSelectedCourseId(course.id);
-                      setImportCourseId(course.id);
-                    }}
-                  >
-                    Import weights from text or photo
-                  </Button>
-                </div>
-              </article>
-            );
-          })}
+                    <button
+                      type="button"
+                      onClick={() => toggleDetails(course.id)}
+                      aria-expanded={plannerOpen}
+                      className="mt-3 flex w-full items-center justify-between rounded-2xl bg-cream px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-accent"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Target className="size-4 text-ink-soft" />
+                        Target planner
+                      </span>
+                      <ChevronDown
+                        className={`size-4 text-ink-soft transition-transform ${plannerOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {plannerOpen && (
+                      <TargetSimulator
+                        items={items.map((item) => ({
+                          title: item.title,
+                          weight: item.weight,
+                          is_final: item.is_final,
+                          marks: (item.marks ?? []).map((m) => ({ score: m.score, max_score: m.max_score })),
+                          best_count: item.best_count ?? null,
+                          expected_count: item.expected_count ?? null,
+                        }))}
+                        bands={bands.map((b) => ({ label: b.label, minimum: b.minimum }))}
+                        currentAverage={average}
+                      />
+                    )}
+                  </div>
+                </article>
+              );
+            },
+          )}
         </div>
       )}
 
@@ -1356,5 +1483,468 @@ export function GradesSection({ courses }: { courses: Course[] }) {
         />
       )}
     </section>
+  );
+}
+
+
+// ── Visual helpers for the grades page (display only; no grade maths here) ──────────
+
+const LIME = "#C8F135";
+
+/** Bright version of the red→yellow→green score scale, readable on the dark cards. */
+function glow(value: number | null | undefined) {
+  if (value === null || value === undefined || Number.isNaN(value)) return "rgba(255,255,255,.55)";
+  const p = Math.max(0, Math.min(100, value));
+  const hue = p <= 60 ? (p / 60) * 60 : 60 + ((p - 60) / 40) * 60;
+  return `hsl(${hue.toFixed(0)} 90% 62%)`;
+}
+
+/** Picks an icon from the assessment's name. */
+function iconFor(item: GradeItem): LucideIcon {
+  const title = item.title.toLowerCase();
+  if (item.is_final || /final/.test(title)) return Trophy;
+  if (/quiz/.test(title)) return ListChecks;
+  if (/mid/.test(title)) return Timer;
+  if (/project/.test(title)) return Boxes;
+  if (/lab|practical/.test(title)) return FlaskConical;
+  if (/assign|homework|sheet|task/.test(title)) return FilePen;
+  if (/attend|participation/.test(title)) return CalendarCheck;
+  if (/present|report/.test(title)) return Presentation;
+  return Sparkles;
+}
+
+const glass: React.CSSProperties = {
+  background:
+    "radial-gradient(120% 90% at 28% 18%, rgba(255,255,255,.34), rgba(255,255,255,.08) 46%, rgba(255,255,255,.03))",
+  border: "1px solid rgba(255,255,255,.16)",
+  boxShadow: "inset 0 1px 1px rgba(255,255,255,.35), 0 12px 30px rgba(0,0,0,.45)",
+  backdropFilter: "blur(10px)",
+  WebkitBackdropFilter: "blur(10px)",
+};
+
+/** Circular gauge; value is 0–1 (null shows an empty track). */
+function ScoreRing({
+  value,
+  color,
+  size,
+  stroke,
+  children,
+}: {
+  value: number | null;
+  color: string;
+  size: number;
+  stroke: number;
+  children: React.ReactNode;
+}) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const filled = value === null ? 0 : Math.max(0, Math.min(1, value));
+  return (
+    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - filled)}
+          style={{ transition: "stroke-dashoffset 800ms ease", filter: `drop-shadow(0 0 8px ${color})` }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The whole course grade as one bar: each assessment is a segment as wide as its weight, filled by its score. */
+function WeightStrip({ items }: { items: GradeItem[] }) {
+  if (items.length === 0) return <div className="h-2.5 rounded-full border border-dashed border-white/20" />;
+  return (
+    <div className="flex h-2.5 w-full gap-[3px]" role="img" aria-label="Grade weights and scores">
+      {items.map((item) => {
+        const progress = itemProgress(item);
+        const coverage = item.weight > 0 ? progress.markedWeight / item.weight : 0;
+        return (
+          <div
+            key={item.id}
+            title={`${item.title}: ${percent(item.weight)}`}
+            className="relative h-full overflow-hidden rounded-full bg-white/10"
+            style={{ flexGrow: item.weight, flexBasis: 0 }}
+          >
+            {progress.ratio !== null && (
+              <div
+                className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, coverage * 100)}%`,
+                  backgroundColor: glow(progress.ratio * 100),
+                }}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function GlassStat({
+  label,
+  value,
+  hint,
+  valueColor,
+  className = "",
+  small = false,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  valueColor?: string | undefined;
+  className?: string;
+  small?: boolean;
+}) {
+  return (
+    <div className={`rounded-2xl border border-white/12 bg-white/[.07] p-3 backdrop-blur ${className}`}>
+      <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">{label}</dt>
+      <dd
+        className={`mt-1 font-semibold tabular-nums text-white ${small ? "text-base" : "font-display text-2xl"}`}
+        style={valueColor ? { color: valueColor } : undefined}
+      >
+        {value}
+      </dd>
+      <dd className="truncate text-xs text-white/55">{hint}</dd>
+    </div>
+  );
+}
+
+/** Which marks count toward an item (mirrors itemProgress's best-N pick), for greying out the rest. */
+function countedMarkIds(item: GradeItem): Set<string> {
+  const marks = (item.marks ?? []).filter(
+    (mark) => mark.score !== null && mark.counts_for !== "exclude" && mark.max_score > 0,
+  );
+  const bestCount = Math.max(1, item.best_count ?? item.expected_count ?? marks.length);
+  return new Set(
+    marks
+      .slice()
+      .sort((a, b) => (b.score ?? 0) / b.max_score - (a.score ?? 0) / a.max_score)
+      .slice(0, bestCount)
+      .map((mark) => mark.id),
+  );
+}
+
+/**
+ * The petal hub (score in the centre, one glossy petal per assessment) plus a swipeable row of
+ * panels: an overview, then one per assessment. Each assessment panel's headline drops down its
+ * individual marks. Tapping a petal swipes to that panel and opens it.
+ */
+function CourseOrbit({
+  items,
+  average,
+  letter,
+  points,
+  overview,
+  onEditItem,
+}: {
+  items: GradeItem[];
+  average: number | null;
+  letter: string | null;
+  points: number | null;
+  overview: React.ReactNode;
+  onEditItem: (item: GradeItem) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+
+  const petals = items.slice(0, 6);
+  const hub = 288;
+  const orbit = 104;
+  const petalSize = 80;
+
+  function goTo(index: number) {
+    const container = scroller.current;
+    const slide = container?.children[index] as HTMLElement | undefined;
+    if (!container || !slide) return;
+    container.scrollTo({
+      left: slide.offsetLeft - (container.clientWidth - slide.clientWidth) / 2,
+      behavior: "smooth",
+    });
+    setActive(index);
+  }
+
+  function onScroll() {
+    const container = scroller.current;
+    if (!container) return;
+    const centre = container.scrollLeft + container.clientWidth / 2;
+    let best = 0;
+    let bestDistance = Infinity;
+    Array.from(container.children).forEach((child, index) => {
+      const el = child as HTMLElement;
+      const distance = Math.abs(el.offsetLeft + el.clientWidth / 2 - centre);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    });
+    setActive(best);
+  }
+
+  function toggle(id: string) {
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div>
+      {/* Petal hub */}
+      <div className="relative mx-auto mt-2" style={{ width: hub, height: hub, maxWidth: "100%" }}>
+        {petals.map((item, index) => {
+          const angle = -90 + (index * 360) / petals.length;
+          const rad = (angle * Math.PI) / 180;
+          const x = hub / 2 + orbit * Math.cos(rad) - petalSize / 2;
+          const y = hub / 2 + orbit * Math.sin(rad) - petalSize / 2;
+          const Icon = iconFor(item);
+          const ratio = itemProgress(item).ratio;
+          const isActive = active === index + 1;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setOpen((current) => new Set(current).add(item.id));
+                goTo(index + 1);
+              }}
+              className="absolute transition-transform duration-300 hover:scale-105 active:scale-95"
+              style={{ left: x, top: y, width: petalSize, height: petalSize }}
+              aria-label={`${item.title}: ${ratio === null ? "not marked" : percent(ratio * 100)}`}
+            >
+              <span
+                className="absolute inset-0"
+                style={{
+                  ...glass,
+                  borderRadius: "50% 50% 50% 50% / 62% 62% 38% 38%",
+                  transform: `rotate(${angle + 90}deg)`,
+                  borderColor: isActive ? LIME : "rgba(255,255,255,.16)",
+                  boxShadow: isActive
+                    ? `0 0 0 1px ${LIME}, 0 0 24px rgba(200,241,53,.45), inset 0 1px 1px rgba(255,255,255,.35)`
+                    : glass.boxShadow,
+                }}
+              />
+              <span className="relative flex h-full flex-col items-center justify-center gap-0.5 text-white">
+                <Icon className="size-5" style={{ color: isActive ? LIME : "white" }} />
+                <span className="max-w-[4.5rem] truncate text-[9px] font-bold uppercase tracking-[0.08em]">
+                  {item.title}
+                </span>
+                <span className="text-[11px] font-semibold tabular-nums" style={{ color: glow(ratio === null ? null : ratio * 100) }}>
+                  {ratio === null ? "—" : percent(ratio * 100)}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+
+        {/* Centre: course score */}
+        <button
+          type="button"
+          onClick={() => goTo(0)}
+          className="absolute rounded-full"
+          style={{ left: hub / 2 - 58, top: hub / 2 - 58 }}
+          aria-label="Course overview"
+        >
+          <span className="absolute inset-1 rounded-full bg-black/60 backdrop-blur" />
+          <ScoreRing size={116} stroke={8} value={average === null ? null : average / 100} color={LIME}>
+            <span className="text-2xl font-bold tabular-nums text-white">
+              {average === null ? "—" : percent(average)}
+            </span>
+            {letter ? (
+              <span className="mt-0.5 text-xs font-bold" style={{ color: LIME }}>
+                {letter}
+                {points !== null ? ` · ${points.toFixed(2)}` : ""}
+              </span>
+            ) : (
+              <span className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-white/50">
+                {items.length === 0 ? "No scheme" : "Not graded"}
+              </span>
+            )}
+          </ScoreRing>
+        </button>
+      </div>
+
+      {/* Section tabs */}
+      <div className="-mx-1 mt-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        {["Overview", ...items.map((item) => item.title)].map((label, index) => (
+          <button
+            key={`${label}-${index}`}
+            type="button"
+            onClick={() => goTo(index)}
+            className="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition"
+            style={
+              active === index
+                ? { backgroundColor: LIME, color: "#0a0c09" }
+                : { backgroundColor: "rgba(255,255,255,.08)", color: "rgba(255,255,255,.7)" }
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Swipeable panels */}
+      <div
+        ref={scroller}
+        onScroll={onScroll}
+        className="-mx-4 mt-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-5 sm:px-5"
+      >
+        <div className="w-[88%] shrink-0 snap-center rounded-3xl border border-white/10 bg-white/[.05] p-4 backdrop-blur">
+          {overview}
+        </div>
+
+        {items.map((item) => {
+          const Icon = iconFor(item);
+          const progress = itemProgress(item);
+          const ratio = progress.ratio;
+          const isOpen = open.has(item.id);
+          const marks = item.marks ?? [];
+          const counted = countedMarkIds(item);
+          const scoredCount = marks.filter((mark) => mark.score !== null && mark.counts_for !== "exclude").length;
+          return (
+            <div
+              key={item.id}
+              className="w-[88%] shrink-0 snap-center rounded-3xl border border-white/10 bg-white/[.05] backdrop-blur"
+            >
+              <button
+                type="button"
+                onClick={() => toggle(item.id)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center gap-3 p-4 text-left"
+              >
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl" style={glass}>
+                  <Icon className="size-5" style={{ color: LIME }} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-base font-semibold">{item.title}</span>
+                    {item.is_final && (
+                      <span className="shrink-0 rounded-full px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-black" style={{ backgroundColor: LIME }}>
+                        Final
+                      </span>
+                    )}
+                  </span>
+                  <span className="block truncate text-xs text-white/55">
+                    {percent(item.weight)} of the grade
+                    {item.best_count ? ` · best ${item.best_count}${item.expected_count ? ` of ${item.expected_count}` : ""}` : ""}
+                    {marks.length ? ` · ${scoredCount} mark${scoredCount === 1 ? "" : "s"}` : ""}
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="text-lg font-bold tabular-nums" style={{ color: glow(ratio === null ? null : ratio * 100) }}>
+                    {ratio === null ? "—" : percent(ratio * 100)}
+                  </span>
+                  <ChevronDown className={`size-4 text-white/60 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                </span>
+              </button>
+
+              <div className="mx-4 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${ratio === null ? 0 : Math.min(100, ratio * 100)}%`,
+                    backgroundColor: glow(ratio === null ? null : ratio * 100),
+                  }}
+                />
+              </div>
+
+              {isOpen ? (
+                <div className="p-4 pt-3">
+                  <ul className="divide-y divide-white/8 overflow-hidden rounded-2xl border border-white/10 bg-black/25">
+                    {marks.length > 0 ? (
+                      marks.map((mark) => {
+                        const pct = mark.score === null || mark.max_score <= 0 ? null : (mark.score / mark.max_score) * 100;
+                        const excluded = mark.counts_for === "exclude";
+                        const dropped = !excluded && mark.score !== null && !counted.has(mark.id);
+                        return (
+                          <li key={mark.id} className={`px-3 py-2.5 ${excluded || dropped ? "opacity-45" : ""}`}>
+                            <div className="flex items-center justify-between gap-3 text-sm">
+                              <span className="min-w-0 truncate font-medium">
+                                {mark.name}
+                                {(excluded || dropped) && (
+                                  <span className="ml-1.5 text-[10px] uppercase tracking-wide text-white/60">
+                                    {excluded ? "excluded" : "not counted"}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="shrink-0 tabular-nums">
+                                <span className="text-white/60">
+                                  {mark.score === null ? "—" : `${mark.score}/${mark.max_score}`}
+                                </span>
+                                <span className="ml-2 font-semibold" style={{ color: glow(pct) }}>
+                                  {pct === null ? "" : percent(pct)}
+                                </span>
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
+                              <div
+                                className="h-full rounded-full"
+                                style={{ width: `${pct === null ? 0 : Math.min(100, pct)}%`, backgroundColor: glow(pct) }}
+                              />
+                            </div>
+                          </li>
+                        );
+                      })
+                    ) : item.score !== null ? (
+                      <li className="flex items-center justify-between px-3 py-2.5 text-sm">
+                        <span className="font-medium">{item.title}</span>
+                        <span className="tabular-nums text-white/70">
+                          {item.score}/{item.max_score}
+                        </span>
+                      </li>
+                    ) : (
+                      <li className="px-3 py-3 text-sm text-white/55">Not marked yet.</li>
+                    )}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => onEditItem(item)}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold transition hover:bg-white/20"
+                  >
+                    <Pencil className="size-3.5" />
+                    Edit {item.title}
+                  </button>
+                </div>
+              ) : (
+                <p className="px-4 pb-4 pt-2 text-xs text-white/45">Tap to see each mark</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Dots */}
+      <div className="mt-3 flex justify-center gap-1.5">
+        {[0, ...items.map((_, index) => index + 1)].map((index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => goTo(index)}
+            aria-label={`Go to panel ${index + 1}`}
+            className="h-1.5 rounded-full transition-all"
+            style={{
+              width: active === index ? 18 : 6,
+              backgroundColor: active === index ? LIME : "rgba(255,255,255,.3)",
+            }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
