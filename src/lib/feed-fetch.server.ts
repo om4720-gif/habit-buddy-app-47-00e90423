@@ -1,6 +1,7 @@
 // Safe fetching of a grades link: https only, no private or local addresses, no redirects, a timeout and a size limit.
 
 const MAX_BYTES = 2_000_000;
+const ALLOWED_GRADE_FEED_HOST = "guc-grade-garden.lovable.app";
 
 function isBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
@@ -24,6 +25,9 @@ export function checkFeedUrl(raw: string): { ok: true; url: URL } | { ok: false;
   }
   if (url.protocol !== "https:") return { ok: false, error: "The link must start with https://." };
   if (url.username || url.password) return { ok: false, error: "Links with a login in them aren't supported." };
+  if (url.hostname.toLowerCase() !== ALLOWED_GRADE_FEED_HOST || url.port) {
+    return { ok: false, error: "Only GUC Grade Garden feed links are supported." };
+  }
   if (isBlockedHost(url.hostname)) return { ok: false, error: "That address isn't allowed." };
   return { ok: true, url };
 }

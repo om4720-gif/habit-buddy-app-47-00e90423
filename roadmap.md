@@ -18,6 +18,6 @@
 
 ## Requested security fixes
 - [x] Restrict push destinations to approved browser services
-- [ ] Restrict grade-feed destinations (awaiting confirmation to allow only guc-grade-garden.lovable.app)
+- [x] Restrict grade-feed destinations to the existing GUC Grade Garden host
 - [x] Ignore browser-supplied assistant replies in Mero history
 - [x] Verify cloud transcription requires an approved signed-in account
