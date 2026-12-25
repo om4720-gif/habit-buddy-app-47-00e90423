@@ -17,7 +17,14 @@ import { Route as AuthenticatedUniRouteImport } from './routes/_authenticated/un
 import { Route as ApiPublicClaudeRouteImport } from './routes/api/public/claude'
 import { Route as ApiPublicGradeFeedSyncRouteImport } from './routes/api/public/grade-feed-sync'
 import { Route as ApiPublicGradesRouteImport } from './routes/api/public/grades'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicJobsSendDeadlineRemindersRouteImport } from './routes/api/public/jobs/send-deadline-reminders'
+import { Route as ApiPublicRitualDeadlinesRouteImport } from './routes/api/public/ritual/deadlines'
+import { Route as ApiPublicRitualGradesRouteImport } from './routes/api/public/ritual/grades'
+import { Route as ApiPublicRitualHabitsRouteImport } from './routes/api/public/ritual/habits'
+import { Route as ApiPublicRitualStudyItemsRouteImport } from './routes/api/public/ritual/study-items'
+import { Route as ApiPublicRitualTodayRouteImport } from './routes/api/public/ritual/today'
+import { Route as ApiPublicRitualUniversityRouteImport } from './routes/api/public/ritual/university'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -58,10 +65,48 @@ const ApiPublicGradesRoute = ApiPublicGradesRouteImport.update({
   path: '/api/public/grades',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsSendDeadlineRemindersRoute =
   ApiPublicJobsSendDeadlineRemindersRouteImport.update({
     id: '/api/public/jobs/send-deadline-reminders',
     path: '/api/public/jobs/send-deadline-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRitualDeadlinesRoute =
+  ApiPublicRitualDeadlinesRouteImport.update({
+    id: '/api/public/ritual/deadlines',
+    path: '/api/public/ritual/deadlines',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRitualGradesRoute = ApiPublicRitualGradesRouteImport.update({
+  id: '/api/public/ritual/grades',
+  path: '/api/public/ritual/grades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRitualHabitsRoute = ApiPublicRitualHabitsRouteImport.update({
+  id: '/api/public/ritual/habits',
+  path: '/api/public/ritual/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRitualStudyItemsRoute =
+  ApiPublicRitualStudyItemsRouteImport.update({
+    id: '/api/public/ritual/study-items',
+    path: '/api/public/ritual/study-items',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRitualTodayRoute = ApiPublicRitualTodayRouteImport.update({
+  id: '/api/public/ritual/today',
+  path: '/api/public/ritual/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRitualUniversityRoute =
+  ApiPublicRitualUniversityRouteImport.update({
+    id: '/api/public/ritual/university',
+    path: '/api/public/ritual/university',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -73,7 +118,14 @@ export interface FileRoutesByFullPath {
   '/api/public/claude': typeof ApiPublicClaudeRoute
   '/api/public/grade-feed-sync': typeof ApiPublicGradeFeedSyncRoute
   '/api/public/grades': typeof ApiPublicGradesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/jobs/send-deadline-reminders': typeof ApiPublicJobsSendDeadlineRemindersRoute
+  '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
+  '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
+  '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
+  '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
+  '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -83,7 +135,14 @@ export interface FileRoutesByTo {
   '/api/public/claude': typeof ApiPublicClaudeRoute
   '/api/public/grade-feed-sync': typeof ApiPublicGradeFeedSyncRoute
   '/api/public/grades': typeof ApiPublicGradesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/jobs/send-deadline-reminders': typeof ApiPublicJobsSendDeadlineRemindersRoute
+  '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
+  '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
+  '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
+  '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
+  '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,7 +154,14 @@ export interface FileRoutesById {
   '/api/public/claude': typeof ApiPublicClaudeRoute
   '/api/public/grade-feed-sync': typeof ApiPublicGradeFeedSyncRoute
   '/api/public/grades': typeof ApiPublicGradesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/jobs/send-deadline-reminders': typeof ApiPublicJobsSendDeadlineRemindersRoute
+  '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
+  '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
+  '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
+  '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
+  '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,7 +173,14 @@ export interface FileRouteTypes {
     | '/api/public/claude'
     | '/api/public/grade-feed-sync'
     | '/api/public/grades'
+    | '/api/public/version'
     | '/api/public/jobs/send-deadline-reminders'
+    | '/api/public/ritual/deadlines'
+    | '/api/public/ritual/grades'
+    | '/api/public/ritual/habits'
+    | '/api/public/ritual/study-items'
+    | '/api/public/ritual/today'
+    | '/api/public/ritual/university'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -117,7 +190,14 @@ export interface FileRouteTypes {
     | '/api/public/claude'
     | '/api/public/grade-feed-sync'
     | '/api/public/grades'
+    | '/api/public/version'
     | '/api/public/jobs/send-deadline-reminders'
+    | '/api/public/ritual/deadlines'
+    | '/api/public/ritual/grades'
+    | '/api/public/ritual/habits'
+    | '/api/public/ritual/study-items'
+    | '/api/public/ritual/today'
+    | '/api/public/ritual/university'
   id:
     | '__root__'
     | '/_authenticated'
@@ -128,7 +208,14 @@ export interface FileRouteTypes {
     | '/api/public/claude'
     | '/api/public/grade-feed-sync'
     | '/api/public/grades'
+    | '/api/public/version'
     | '/api/public/jobs/send-deadline-reminders'
+    | '/api/public/ritual/deadlines'
+    | '/api/public/ritual/grades'
+    | '/api/public/ritual/habits'
+    | '/api/public/ritual/study-items'
+    | '/api/public/ritual/today'
+    | '/api/public/ritual/university'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -137,7 +224,14 @@ export interface RootRouteChildren {
   ApiPublicClaudeRoute: typeof ApiPublicClaudeRoute
   ApiPublicGradeFeedSyncRoute: typeof ApiPublicGradeFeedSyncRoute
   ApiPublicGradesRoute: typeof ApiPublicGradesRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicJobsSendDeadlineRemindersRoute: typeof ApiPublicJobsSendDeadlineRemindersRoute
+  ApiPublicRitualDeadlinesRoute: typeof ApiPublicRitualDeadlinesRoute
+  ApiPublicRitualGradesRoute: typeof ApiPublicRitualGradesRoute
+  ApiPublicRitualHabitsRoute: typeof ApiPublicRitualHabitsRoute
+  ApiPublicRitualStudyItemsRoute: typeof ApiPublicRitualStudyItemsRoute
+  ApiPublicRitualTodayRoute: typeof ApiPublicRitualTodayRoute
+  ApiPublicRitualUniversityRoute: typeof ApiPublicRitualUniversityRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,11 +292,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGradesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/send-deadline-reminders': {
       id: '/api/public/jobs/send-deadline-reminders'
       path: '/api/public/jobs/send-deadline-reminders'
       fullPath: '/api/public/jobs/send-deadline-reminders'
       preLoaderRoute: typeof ApiPublicJobsSendDeadlineRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/deadlines': {
+      id: '/api/public/ritual/deadlines'
+      path: '/api/public/ritual/deadlines'
+      fullPath: '/api/public/ritual/deadlines'
+      preLoaderRoute: typeof ApiPublicRitualDeadlinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/grades': {
+      id: '/api/public/ritual/grades'
+      path: '/api/public/ritual/grades'
+      fullPath: '/api/public/ritual/grades'
+      preLoaderRoute: typeof ApiPublicRitualGradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/habits': {
+      id: '/api/public/ritual/habits'
+      path: '/api/public/ritual/habits'
+      fullPath: '/api/public/ritual/habits'
+      preLoaderRoute: typeof ApiPublicRitualHabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/study-items': {
+      id: '/api/public/ritual/study-items'
+      path: '/api/public/ritual/study-items'
+      fullPath: '/api/public/ritual/study-items'
+      preLoaderRoute: typeof ApiPublicRitualStudyItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/today': {
+      id: '/api/public/ritual/today'
+      path: '/api/public/ritual/today'
+      fullPath: '/api/public/ritual/today'
+      preLoaderRoute: typeof ApiPublicRitualTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/university': {
+      id: '/api/public/ritual/university'
+      path: '/api/public/ritual/university'
+      fullPath: '/api/public/ritual/university'
+      preLoaderRoute: typeof ApiPublicRitualUniversityRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -229,8 +372,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicClaudeRoute: ApiPublicClaudeRoute,
   ApiPublicGradeFeedSyncRoute: ApiPublicGradeFeedSyncRoute,
   ApiPublicGradesRoute: ApiPublicGradesRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicJobsSendDeadlineRemindersRoute:
     ApiPublicJobsSendDeadlineRemindersRoute,
+  ApiPublicRitualDeadlinesRoute: ApiPublicRitualDeadlinesRoute,
+  ApiPublicRitualGradesRoute: ApiPublicRitualGradesRoute,
+  ApiPublicRitualHabitsRoute: ApiPublicRitualHabitsRoute,
+  ApiPublicRitualStudyItemsRoute: ApiPublicRitualStudyItemsRoute,
+  ApiPublicRitualTodayRoute: ApiPublicRitualTodayRoute,
+  ApiPublicRitualUniversityRoute: ApiPublicRitualUniversityRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

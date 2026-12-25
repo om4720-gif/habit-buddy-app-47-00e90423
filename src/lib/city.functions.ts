@@ -1,14 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { calculateRewardPoints, POINTS } from "@/lib/reward-points";
 
-export const POINTS = {
-  habit: 5,
-  lecture: 10,
-  assignment: 20,
-  earlyPerDay: 5,
-  earlyMaxDays: 5,
-};
+export { POINTS };
 
 export const getCityProgress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -34,32 +29,17 @@ export const getCityProgress = createServerFn({ method: "POST" })
   const lectureCount = lectures.count ?? 0;
   const doneDeadlines = deadlines.data ?? [];
 
-  let earlyBonus = 0;
-  let earlyCount = 0;
-  for (const d of doneDeadlines) {
-    const doneOn = Date.parse(d.updated_at.slice(0, 10));
-    const due = Date.parse(d.due_date);
-    const daysEarly = Math.round((due - doneOn) / 86400000);
-    if (daysEarly > 0) {
-      earlyCount++;
-      earlyBonus += Math.min(daysEarly, POINTS.earlyMaxDays) * POINTS.earlyPerDay;
-    }
-  }
-
-  const breakdown = {
-    habits: habitCount * POINTS.habit,
-    lectures: lectureCount * POINTS.lecture,
-    assignments: doneDeadlines.length * POINTS.assignment,
-    early: earlyBonus,
-  };
+  const result = calculateRewardPoints({
+    habitCount,
+    lectureCount,
+    completedDeadlines: doneDeadlines.map((deadline) => ({
+      dueDate: deadline.due_date,
+      updatedAt: deadline.updated_at,
+    })),
+  });
   return {
-    total: breakdown.habits + breakdown.lectures + breakdown.assignments + breakdown.early,
-    breakdown,
-    counts: {
-      habits: habitCount,
-      lectures: lectureCount,
-      assignments: doneDeadlines.length,
-      early: earlyCount,
-    },
+    total: result.total,
+    breakdown: result.breakdown,
+    counts: result.counts,
   };
 });
