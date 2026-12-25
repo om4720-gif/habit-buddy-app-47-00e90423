@@ -22,6 +22,10 @@ import { Route as ApiPublicJobsSendDeadlineRemindersRouteImport } from './routes
 import { Route as ApiPublicRitualDeadlinesRouteImport } from './routes/api/public/ritual/deadlines'
 import { Route as ApiPublicRitualGradesRouteImport } from './routes/api/public/ritual/grades'
 import { Route as ApiPublicRitualHabitsRouteImport } from './routes/api/public/ritual/habits'
+import { Route as ApiPublicRitualPhotoFoldersRouteImport } from './routes/api/public/ritual/photo-folders'
+import { Route as ApiPublicRitualPhotosRouteImport } from './routes/api/public/ritual/photos'
+import { Route as ApiPublicRitualRewardsRouteImport } from './routes/api/public/ritual/rewards'
+import { Route as ApiPublicRitualSettingsRouteImport } from './routes/api/public/ritual/settings'
 import { Route as ApiPublicRitualStudyItemsRouteImport } from './routes/api/public/ritual/study-items'
 import { Route as ApiPublicRitualTodayRouteImport } from './routes/api/public/ritual/today'
 import { Route as ApiPublicRitualUniversityRouteImport } from './routes/api/public/ritual/university'
@@ -92,6 +96,27 @@ const ApiPublicRitualHabitsRoute = ApiPublicRitualHabitsRouteImport.update({
   path: '/api/public/ritual/habits',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRitualPhotoFoldersRoute =
+  ApiPublicRitualPhotoFoldersRouteImport.update({
+    id: '/api/public/ritual/photo-folders',
+    path: '/api/public/ritual/photo-folders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRitualPhotosRoute = ApiPublicRitualPhotosRouteImport.update({
+  id: '/api/public/ritual/photos',
+  path: '/api/public/ritual/photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRitualRewardsRoute = ApiPublicRitualRewardsRouteImport.update({
+  id: '/api/public/ritual/rewards',
+  path: '/api/public/ritual/rewards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRitualSettingsRoute = ApiPublicRitualSettingsRouteImport.update({
+  id: '/api/public/ritual/settings',
+  path: '/api/public/ritual/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRitualStudyItemsRoute =
   ApiPublicRitualStudyItemsRouteImport.update({
     id: '/api/public/ritual/study-items',
@@ -123,6 +148,10 @@ export interface FileRoutesByFullPath {
   '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
   '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
   '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/photo-folders': typeof ApiPublicRitualPhotoFoldersRoute
+  '/api/public/ritual/photos': typeof ApiPublicRitualPhotosRoute
+  '/api/public/ritual/rewards': typeof ApiPublicRitualRewardsRoute
+  '/api/public/ritual/settings': typeof ApiPublicRitualSettingsRoute
   '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
   '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
   '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
@@ -140,6 +169,10 @@ export interface FileRoutesByTo {
   '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
   '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
   '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/photo-folders': typeof ApiPublicRitualPhotoFoldersRoute
+  '/api/public/ritual/photos': typeof ApiPublicRitualPhotosRoute
+  '/api/public/ritual/rewards': typeof ApiPublicRitualRewardsRoute
+  '/api/public/ritual/settings': typeof ApiPublicRitualSettingsRoute
   '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
   '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
   '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
@@ -159,6 +192,10 @@ export interface FileRoutesById {
   '/api/public/ritual/deadlines': typeof ApiPublicRitualDeadlinesRoute
   '/api/public/ritual/grades': typeof ApiPublicRitualGradesRoute
   '/api/public/ritual/habits': typeof ApiPublicRitualHabitsRoute
+  '/api/public/ritual/photo-folders': typeof ApiPublicRitualPhotoFoldersRoute
+  '/api/public/ritual/photos': typeof ApiPublicRitualPhotosRoute
+  '/api/public/ritual/rewards': typeof ApiPublicRitualRewardsRoute
+  '/api/public/ritual/settings': typeof ApiPublicRitualSettingsRoute
   '/api/public/ritual/study-items': typeof ApiPublicRitualStudyItemsRoute
   '/api/public/ritual/today': typeof ApiPublicRitualTodayRoute
   '/api/public/ritual/university': typeof ApiPublicRitualUniversityRoute
@@ -178,6 +215,10 @@ export interface FileRouteTypes {
     | '/api/public/ritual/deadlines'
     | '/api/public/ritual/grades'
     | '/api/public/ritual/habits'
+    | '/api/public/ritual/photo-folders'
+    | '/api/public/ritual/photos'
+    | '/api/public/ritual/rewards'
+    | '/api/public/ritual/settings'
     | '/api/public/ritual/study-items'
     | '/api/public/ritual/today'
     | '/api/public/ritual/university'
@@ -195,6 +236,10 @@ export interface FileRouteTypes {
     | '/api/public/ritual/deadlines'
     | '/api/public/ritual/grades'
     | '/api/public/ritual/habits'
+    | '/api/public/ritual/photo-folders'
+    | '/api/public/ritual/photos'
+    | '/api/public/ritual/rewards'
+    | '/api/public/ritual/settings'
     | '/api/public/ritual/study-items'
     | '/api/public/ritual/today'
     | '/api/public/ritual/university'
@@ -213,6 +258,10 @@ export interface FileRouteTypes {
     | '/api/public/ritual/deadlines'
     | '/api/public/ritual/grades'
     | '/api/public/ritual/habits'
+    | '/api/public/ritual/photo-folders'
+    | '/api/public/ritual/photos'
+    | '/api/public/ritual/rewards'
+    | '/api/public/ritual/settings'
     | '/api/public/ritual/study-items'
     | '/api/public/ritual/today'
     | '/api/public/ritual/university'
@@ -229,6 +278,10 @@ export interface RootRouteChildren {
   ApiPublicRitualDeadlinesRoute: typeof ApiPublicRitualDeadlinesRoute
   ApiPublicRitualGradesRoute: typeof ApiPublicRitualGradesRoute
   ApiPublicRitualHabitsRoute: typeof ApiPublicRitualHabitsRoute
+  ApiPublicRitualPhotoFoldersRoute: typeof ApiPublicRitualPhotoFoldersRoute
+  ApiPublicRitualPhotosRoute: typeof ApiPublicRitualPhotosRoute
+  ApiPublicRitualRewardsRoute: typeof ApiPublicRitualRewardsRoute
+  ApiPublicRitualSettingsRoute: typeof ApiPublicRitualSettingsRoute
   ApiPublicRitualStudyItemsRoute: typeof ApiPublicRitualStudyItemsRoute
   ApiPublicRitualTodayRoute: typeof ApiPublicRitualTodayRoute
   ApiPublicRitualUniversityRoute: typeof ApiPublicRitualUniversityRoute
@@ -327,6 +380,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRitualHabitsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ritual/photo-folders': {
+      id: '/api/public/ritual/photo-folders'
+      path: '/api/public/ritual/photo-folders'
+      fullPath: '/api/public/ritual/photo-folders'
+      preLoaderRoute: typeof ApiPublicRitualPhotoFoldersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/photos': {
+      id: '/api/public/ritual/photos'
+      path: '/api/public/ritual/photos'
+      fullPath: '/api/public/ritual/photos'
+      preLoaderRoute: typeof ApiPublicRitualPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/rewards': {
+      id: '/api/public/ritual/rewards'
+      path: '/api/public/ritual/rewards'
+      fullPath: '/api/public/ritual/rewards'
+      preLoaderRoute: typeof ApiPublicRitualRewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ritual/settings': {
+      id: '/api/public/ritual/settings'
+      path: '/api/public/ritual/settings'
+      fullPath: '/api/public/ritual/settings'
+      preLoaderRoute: typeof ApiPublicRitualSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ritual/study-items': {
       id: '/api/public/ritual/study-items'
       path: '/api/public/ritual/study-items'
@@ -378,6 +459,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRitualDeadlinesRoute: ApiPublicRitualDeadlinesRoute,
   ApiPublicRitualGradesRoute: ApiPublicRitualGradesRoute,
   ApiPublicRitualHabitsRoute: ApiPublicRitualHabitsRoute,
+  ApiPublicRitualPhotoFoldersRoute: ApiPublicRitualPhotoFoldersRoute,
+  ApiPublicRitualPhotosRoute: ApiPublicRitualPhotosRoute,
+  ApiPublicRitualRewardsRoute: ApiPublicRitualRewardsRoute,
+  ApiPublicRitualSettingsRoute: ApiPublicRitualSettingsRoute,
   ApiPublicRitualStudyItemsRoute: ApiPublicRitualStudyItemsRoute,
   ApiPublicRitualTodayRoute: ApiPublicRitualTodayRoute,
   ApiPublicRitualUniversityRoute: ApiPublicRitualUniversityRoute,
