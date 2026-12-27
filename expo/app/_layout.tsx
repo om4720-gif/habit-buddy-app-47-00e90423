@@ -106,6 +106,7 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen name="sign-in" />
                       <Stack.Screen name="course/[id]" options={{ ...bar, title: "Course" }} />
+                      <Stack.Screen name="photos/[id]" options={{ ...bar, title: "Class photos" }} />
                       <Stack.Screen name="add" options={{ ...bar, title: "Add", presentation: "modal" }} />
                       <Stack.Screen name="deadline" options={{ ...bar, title: "Deadline", presentation: "modal" }} />
                     </Stack>
