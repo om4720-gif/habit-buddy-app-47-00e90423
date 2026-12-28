@@ -9,3 +9,6 @@ export function gpaForGrade(average: number, bands: GpaBand[]): number | null {
   const band = bands.find((candidate) => average >= candidate.minimum);
   return band ? band.gpaEnd : null;
 }
+
+/** Credit hours a course counts for until its own value is saved: every course at the university is 4. */
+export const DEFAULT_CREDIT_HOURS = 4;

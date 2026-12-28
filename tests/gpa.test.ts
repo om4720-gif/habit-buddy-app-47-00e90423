@@ -23,3 +23,8 @@ describe("gpaForGrade", () => {
     expect(gpaForGrade(89.9, bands)).toBe(1.3);
   });
 });
+
+test("every course counts as 4 credit hours unless changed", async () => {
+  const { DEFAULT_CREDIT_HOURS } = await import("../src/lib/gpa");
+  expect(DEFAULT_CREDIT_HOURS).toBe(4);
+});

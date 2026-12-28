@@ -1,4 +1,4 @@
-import { gpaForGrade } from "@/lib/gpa";
+import { DEFAULT_CREDIT_HOURS, gpaForGrade } from "@/lib/gpa";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -187,7 +187,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
   const [editingItem, setEditingItem] = useState<GradeItem | null>(null);
   const [form, setForm] = useState<GradeForm>(emptyForm);
   const [cutoffForm, setCutoffForm] = useState<GradeCutoff[]>(defaultCutoffs);
-  const [creditHours, setCreditHours] = useState("3");
+  const [creditHours, setCreditHours] = useState(String(DEFAULT_CREDIT_HOURS));
   const [gradeItems, setGradeItems] = useState<GradeItem[]>([]);
   const [gradeSettings, setGradeSettings] = useState<CourseGradeSettings[]>([]);
   const [importCourseId, setImportCourseId] = useState<string | null>(null);
@@ -404,7 +404,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
     const existing = gradeSettings.find((setting) => setting.course_id === courseId);
     const next: CourseGradeSettings = {
       course_id: courseId,
-      credit_hours: existing?.credit_hours ?? 3,
+      credit_hours: existing?.credit_hours ?? DEFAULT_CREDIT_HOURS,
       grade_cutoffs:
         existing?.grade_cutoffs ??
         Object.fromEntries(
@@ -433,7 +433,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
   useEffect(() => {
     const currentSettings = gradeSettings.find((setting) => setting.course_id === selectedCourseId);
     setCutoffForm(readCutoffs(currentSettings?.grade_cutoffs));
-    setCreditHours(String(currentSettings?.credit_hours ?? 3));
+    setCreditHours(String(currentSettings?.credit_hours ?? DEFAULT_CREDIT_HOURS));
   }, [gradeSettings, selectedCourseId]);
 
   const selectedCourse = courses.find((item) => item.id === selectedCourseId);
@@ -459,7 +459,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
       }))
       .sort((a, b) => b.minimum - a.minimum);
     return {
-      credits: settings?.credit_hours ?? 3,
+      credits: settings?.credit_hours ?? DEFAULT_CREDIT_HOURS,
       gpaPoints: average === null ? null : gpaForGrade(average, bands),
     };
   });
@@ -472,7 +472,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
       : null;
   const totalCredits = courses.reduce(
     (sum, item) =>
-      sum + (gradeSettings.find((setting) => setting.course_id === item.id)?.credit_hours ?? 3),
+      sum + (gradeSettings.find((setting) => setting.course_id === item.id)?.credit_hours ?? DEFAULT_CREDIT_HOURS),
     0,
   );
 
@@ -906,7 +906,7 @@ export function GradesSection({ courses }: { courses: Course[] }) {
                     >
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80 backdrop-blur">
                         <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
-                        {course.code || "Course"} · {settings?.credit_hours ?? 3} CH
+                        {course.code || "Course"} · {settings?.credit_hours ?? DEFAULT_CREDIT_HOURS} CH
                       </span>
                       <h3 className="mt-2 font-display text-xl font-semibold leading-snug">{course.name}</h3>
                     </button>
