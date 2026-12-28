@@ -1,3 +1,4 @@
+import { gpaForGrade } from "@/lib/gpa";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -136,18 +137,6 @@ function itemProgress(item: GradeItem) {
     selected.reduce((sum, mark) => sum + (mark.score ?? 0) / mark.max_score, 0) / selected.length;
   const markedWeight = item.weight * coverage;
   return { markedWeight, earnedWeight: markedWeight * ratio, ratio };
-}
-
-function gpaForGrade(average: number, bands: GradeBand[]) {
-  const index = bands.findIndex((band) => average >= band.minimum);
-  if (index < 0) return null;
-  const band = bands[index]!;
-  const upperBound = index === 0 ? 100 : bands[index - 1]!.minimum - 0.1;
-  const progress =
-    upperBound <= band.minimum
-      ? 1
-      : Math.max(0, Math.min(1, (average - band.minimum) / (upperBound - band.minimum)));
-  return band.gpaStart + (band.gpaEnd - band.gpaStart) * progress;
 }
 
 function readCutoffs(value: unknown): GradeCutoff[] {
